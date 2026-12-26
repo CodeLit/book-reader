@@ -1,0 +1,55 @@
+{
+  "name": "book-reader",
+  "version": "0.1.0",
+  "description": "A book reader shell for Vue 3: phone full screen with corner controls, pages or a continuous feed, a contents panel and fillable pages. You bring the book.",
+  "keywords": ["book", "reader", "ebook", "epub", "pdf", "vue", "nuxt", "fullscreen", "infinite-scroll"],
+  "license": "MIT",
+  "author": "CodeLit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CodeLit/book-reader.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CodeLit/book-reader/issues"
+  },
+  "type": "module",
+  "packageManager": "bun@1.4.3",
+  "sideEffects": ["*.css"],
+  "files": ["dist", "CHANGELOG.md"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && cp src/style.css dist/",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests",
+    "e2e": "playwright test",
+    "demo": "bun demo/serve.ts",
+    "prepack": "bun run build"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/bun": "^1.5.0",
+    "lucide-vue-next": "^1.0.0",
+    "typescript": "^7.1.2",
+    "vue": "^3.5.48"
+  }
+}

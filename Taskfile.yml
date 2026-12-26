@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: '3'
+
+tasks:
+  default:
+    desc: List the tasks
+    silent: true
+    cmds:
+      - task --list
+
+  test:
+    desc: Typecheck and unit tests
+    cmds:
+      - bun run typecheck
+      - bun run test
+
+  e2e:
+    desc: Playwright suite against the demo (pass spec files after --)
+    cmds:
+      - bun run e2e {{.CLI_ARGS}}
+
+  demo:
+    desc: Start the demo at http://127.0.0.1:5198
+    cmds:
+      - bun run demo
+
+  release:
+    desc: Tag the newest green commit on origin/main with its package.json version; the tag publishes to npm
+    cmds:
+      - bash scripts/release.sh

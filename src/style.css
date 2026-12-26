@@ -1,0 +1,296 @@
+/*
+ * Colours come from the host: map --br-bg, --br-surface, --br-ink, --br-muted, --br-line, --br-soft and --br-shadow to your tokens.
+ * Unset, they fall back to the browser's own system colours, which follow `color-scheme`.
+ */
+.br {
+  --_bg: var(--br-bg, Canvas);
+  --_surface: var(--br-surface, Canvas);
+  --_ink: var(--br-ink, CanvasText);
+  --_muted: var(--br-muted, color-mix(in srgb, var(--_ink) 65%, var(--_surface)));
+  --_line: var(--br-line, color-mix(in srgb, var(--_ink) 20%, var(--_surface)));
+  --_soft: var(--br-soft, color-mix(in srgb, var(--_ink) 10%, var(--_surface)));
+  --_shadow: var(--br-shadow, 0 1px 4px rgb(0 0 0 / 0.25));
+  --_top: max(8px, env(safe-area-inset-top));
+  --_bottom: max(8px, env(safe-area-inset-bottom));
+  --_left: max(8px, env(safe-area-inset-left));
+  --_right: max(8px, env(safe-area-inset-right));
+  /* Where content starts under the controls. */
+  --_under: calc(var(--_top) + 54px);
+  color: var(--_ink);
+}
+
+.br *,
+.br {
+  box-sizing: border-box;
+}
+
+.br-bar {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  background: var(--_bg);
+}
+
+.br-title {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.br-tools,
+.br-turn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.br-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--_line);
+  border-radius: 22px;
+  background: var(--_surface);
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.br-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.br-btn[aria-pressed='true'],
+.br-btn[aria-expanded='true'] {
+  background: var(--_soft);
+}
+
+.br-seg {
+  display: flex;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--_surface);
+  box-shadow: inset 0 0 0 1px var(--_line);
+}
+
+.br-seg .br-btn {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.br-seg .br-btn[aria-pressed='true'] {
+  background: var(--_soft);
+}
+
+.br :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.br-count {
+  color: var(--_muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Full screen: a layer over the site, scrolling on its own, with the same controls pinned to its corners. */
+.br-full {
+  position: fixed;
+  z-index: var(--br-z, 30);
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--_under) 4px calc(var(--_bottom) + 56px);
+  background: var(--_bg);
+}
+
+.br-full .br-bar {
+  display: contents;
+}
+
+.br-full .br-title {
+  display: none;
+}
+
+.br-full :is(.br-back, .br-tools, .br-turn) {
+  position: fixed;
+  z-index: 5;
+}
+
+.br-full .br-back {
+  top: var(--_top);
+  left: var(--_left);
+}
+
+.br-full .br-tools {
+  top: var(--_top);
+  right: var(--_right);
+}
+
+.br-full .br-turn {
+  right: var(--_right);
+  bottom: var(--_bottom);
+  left: var(--_left);
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.br-full .br-turn > button {
+  pointer-events: auto;
+}
+
+.br-full :is(.br-back, .br-tools > *, .br-turn > *) {
+  box-shadow: var(--_shadow);
+}
+
+.br-full .br-count {
+  padding: 10px 14px;
+  border: 1px solid var(--_line);
+  border-radius: 22px;
+  background: var(--_surface);
+}
+
+/* The contents: a sheet under the controls, or a column beside the pages when docked. */
+.br-toc {
+  position: sticky;
+  z-index: 4;
+  top: var(--_under);
+  height: 0;
+}
+
+.br-toc nav {
+  max-height: calc(100dvh - 140px);
+  margin: 0 4px;
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--_line);
+  border-radius: 12px;
+  background: var(--_surface);
+  box-shadow: var(--_shadow);
+}
+
+.br-docked .br-main {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  gap: 20px;
+}
+
+.br-docked .br-toc {
+  height: auto;
+}
+
+.br-docked .br-toc nav {
+  position: sticky;
+  top: var(--_under);
+  margin: 0;
+  box-shadow: none;
+}
+
+.br-toc ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.br-toc li {
+  border-left: 4px solid var(--part, var(--_line));
+  border-radius: 4px;
+}
+
+.br-toc .br-part {
+  background: color-mix(in srgb, var(--part, transparent) 14%, transparent);
+  font-weight: 600;
+}
+
+.br-toc .br-sub {
+  margin-left: 10px;
+  border-left-width: 2px;
+}
+
+.br-toc button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.br-toc button:hover,
+.br-toc button[aria-current='page'] {
+  background: var(--_soft);
+}
+
+.br-label {
+  color: var(--_muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.br-paper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.br-spread {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+
+.br-spread .br-right {
+  grid-column: 2;
+}
+
+/* A readable column in the middle of a wide screen, the full width on a phone. */
+.br-feed {
+  width: 100%;
+  max-width: var(--br-feed-width, 44rem);
+  margin-inline: auto;
+  gap: 24px;
+}
+
+/* An empty slot is as tall as a page, so the scrollbar does not jump while pages load. */
+.br-slot {
+  display: grid;
+  min-width: 0;
+  aspect-ratio: var(--br-page-ratio, 1 / 1.414);
+  scroll-margin-top: var(--_under);
+  background: var(--_soft);
+}
+
+/* The shape a slot remembered in its style attribute gives way to the page it holds. */
+.br-slot:has(> .br-page) {
+  aspect-ratio: auto !important;
+  background: none;
+}
+
+.br-page {
+  min-width: 0;
+}
+
+.br-failed {
+  place-self: center;
+  padding: 0 16px;
+}
